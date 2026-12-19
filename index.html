@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notification Batcher</title>
+  <meta name="description" content="A browser playground that turns a stream of social events into fewer, clearer notifications.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>Notification Batcher</h1>
+      <p class="tagline">Turn a noisy day of likes, comments, follows and tags into a few clear notifications. Change the rules, replay the day, and watch the inbox change.</p>
+      <p class="note">Inspired by problems in social app notifications. All people and posts are fictional.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel" aria-labelledby="rules-title">
+      <h2 id="rules-title">Rules</h2>
+      <div class="controls">
+        <div class="control">
+          <label for="window-input">Grouping window <output id="window-value"></output></label>
+          <input type="range" id="window-input" min="0" max="60" step="5" value="15">
+          <p class="hint">Same type on the same post within this window becomes one notification. 0 turns grouping off.</p>
+        </div>
+        <div class="control">
+          <label for="cap-input">Hourly cap <output id="cap-value"></output></label>
+          <input type="range" id="cap-input" min="1" max="12" step="1" value="4">
+          <p class="hint">Anything over the cap waits for the next hour and goes out in a summary.</p>
+        </div>
+        <div class="control">
+          <label class="check"><input type="checkbox" id="quiet-enabled" checked> Quiet hours</label>
+          <div class="quiet-row">
+            <label for="quiet-start" class="sr-only">Quiet hours start</label>
+            <select id="quiet-start"></select>
+            <span>to</span>
+            <label for="quiet-end" class="sr-only">Quiet hours end</label>
+            <select id="quiet-end"></select>
+          </div>
+          <p class="hint">Nothing is sent in this window. Held items go out together when it ends.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel timeline" aria-label="Timeline">
+      <div class="timeline-top">
+        <button type="button" id="play-button">▶ Replay day</button>
+        <label for="time-input">Time <output id="time-value"></output></label>
+      </div>
+      <input type="range" id="time-input" min="0" max="1860" step="5" value="1860">
+      <div class="timeline-ends"><span>00:00</span><span>07:00 next day</span></div>
+    </section>
+
+    <section class="stats" id="stats" aria-label="Results for the whole day"></section>
+
+    <section class="columns">
+      <div class="panel">
+        <h2>Raw events <span class="count" id="events-count"></span></h2>
+        <ol class="feed" id="event-list"></ol>
+      </div>
+      <div class="panel">
+        <h2><span id="user-name"></span>’s inbox <span class="count" id="inbox-count"></span></h2>
+        <h3>Waiting</h3>
+        <ol class="feed feed-short" id="waiting-list"></ol>
+        <h3>Delivered</h3>
+        <ol class="feed" id="inbox-list"></ol>
+      </div>
+    </section>
+
+    <section class="panel how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <pre>raw events ─▶ group (same type + post, within window, dedupe people)
+            ─▶ schedule (quiet hours? cap reached? → hold)
+            ─▶ send now, or roll held items into one digest</pre>
+      <p>Each notification moves through <b>grouping</b> → <b>held</b> (sometimes) → <b>sent</b>. The stats above cover the whole day; the two columns follow the timeline.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a href="https://github.com/ssikder2/notification-batcher">Built by Shams Sikder with Claude Code</a>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
